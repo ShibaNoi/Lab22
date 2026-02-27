@@ -2,33 +2,56 @@
 #include<cmath>
 using namespace std;
 
-class ComplexNumber{				
+class ComplexNumber {
 	public:
 		double real;
 		double imag;
-		ComplexNumber(double,double);
-		ComplexNumber operator+(const ComplexNumber &);
-		ComplexNumber operator-(const ComplexNumber &);
-		ComplexNumber operator*(const ComplexNumber &);
-		ComplexNumber operator/(const ComplexNumber &);
-		bool operator==(const ComplexNumber &);
-		double abs();
-		double angle();
+		ComplexNumber(double x = 0, double y = 0) : real(x), imag(y) {}
+		bool operator==(const ComplexNumber &c) const {
+			return (real == c.real && imag == c.imag);
+		}
+		double abs() {
+			return sqrt(real*real + imag*imag);
+		}
+		double angle() {
+			return atan2(imag, real) * 180.0 / M_PI;
+		}
 };
 
-ComplexNumber::ComplexNumber(double x = 0,double y = 0){
-	real = x; imag = y;
+// Non-member arithmetic operators (handles all 3 cases via implicit conversion)
+ComplexNumber operator+(const ComplexNumber &a, const ComplexNumber &b){
+	return ComplexNumber(a.real+b.real, a.imag+b.imag);
+}
+ComplexNumber operator-(const ComplexNumber &a, const ComplexNumber &b){
+	return ComplexNumber(a.real-b.real, a.imag-b.imag);
+}
+ComplexNumber operator*(const ComplexNumber &a, const ComplexNumber &b){
+	return ComplexNumber(a.real*b.real - a.imag*b.imag,
+	                     a.real*b.imag + a.imag*b.real);
+}
+ComplexNumber operator/(const ComplexNumber &a, const ComplexNumber &b){
+	double denom = b.real*b.real + b.imag*b.imag;
+	return ComplexNumber((a.real*b.real + a.imag*b.imag)/denom,
+	                     (a.imag*b.real - a.real*b.imag)/denom);
+}
+bool operator==(double d, const ComplexNumber &a){
+	return (a.real == d && a.imag == 0);
 }
 
-ComplexNumber ComplexNumber::operator+(const ComplexNumber &c){
-	return ComplexNumber(real+c.real,imag+c.imag);
+ostream& operator<<(ostream &os, const ComplexNumber &c){
+	if(c.real == 0 && c.imag == 0){
+		os << 0;
+	} else if(c.real == 0){
+		os << c.imag << "i";
+	} else if(c.imag == 0){
+		os << c.real;
+	} else if(c.imag > 0){
+		os << c.real << "+" << c.imag << "i";
+	} else {
+		os << c.real << c.imag << "i";
+	}
+	return os;
 }
-
-ComplexNumber ComplexNumber::operator-(const ComplexNumber &c){
-	return ComplexNumber(real-c.real,imag-c.imag);
-}
-
-//Write your code here
 
 int main(){
 	ComplexNumber a(1.5,2),b(3.2,-2.5),c(-1,1.2);	
